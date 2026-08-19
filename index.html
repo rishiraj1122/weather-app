@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .weather-app {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .search-box button {
+            padding: 15px 22px;
+            border: none;
+            border-radius: 12px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #444;
+        }
+
+        #message {
+            color: white;
+            min-height: 24px;
+            margin-bottom: 10px;
+        }
+
+        .weather-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .location h2 {
+            font-size: 30px;
+            color: #222;
+        }
+
+        .location p {
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .weather-main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .weather-main img {
+            width: 90px;
+            height: 90px;
+        }
+
+        .temperature {
+            font-size: 55px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        #condition {
+            color: #666;
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .detail {
+            background: #f3f7fa;
+            border-radius: 15px;
+            padding: 15px 8px;
+        }
+
+        .detail span {
+            font-size: 24px;
+        }
+
+        .detail p {
+            color: #777;
+            font-size: 13px;
+            margin: 7px 0;
+        }
+
+        .detail strong {
+            color: #222;
+            font-size: 14px;
+        }
+
+        .updated {
+            color: #888;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 30px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .search-box button {
+                width: 100%;
+            }
+
+            .weather-card {
+                padding: 22px;
+            }
+
+            .temperature {
+                font-size: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="weather-app">
+
+        <h1>🌤️ Weather App</h1>
+
+        <p class="subtitle">
+            Check the current weather anywhere
+        </p>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="locationInput"
+                placeholder="Enter city name..."
+                autocomplete="off"
+            >
+
+            <button onclick="getWeather()">
+                Search
+            </button>
+        </div>
+
+        <p id="message"></p>
+
+        <div class="weather-card">
+
+            <div class="location">
+                <h2 id="city">London</h2>
+                <p id="country">United Kingdom</p>
+            </div>
+
+            <div class="weather-main">
+
+                <img
+                    id="weatherIcon"
+                    src=""
+                    alt="Weather Icon"
+                >
+
+                <div>
+                    <div class="temperature">
+                        <span id="temperature">--</span>°C
+                    </div>
+
+                    <p id="condition">
+                        Loading...
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="weather-details">
+
+                <div class="detail">
+                    <span>🌡️</span>
+                    <p>Feels Like</p>
+                    <strong id="feelsLike">--°C</strong>
+                </div>
+
+                <div class="detail">
+                    <span>💧</span>
+                    <p>Humidity</p>
+                    <strong id="humidity">--%</strong>
+                </div>
+
+                <div class="detail">
+                    <span>💨</span>
+                    <p>Wind</p>
+                    <strong id="wind">-- km/h</strong>
+                </div>
+
+            </div>
+
+            <p class="updated">
+                Last updated:
+                <span id="updated">--</span>
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Your WeatherAPI key
+        const API_KEY = "c9d4c84ba42749c88e452143261908";
+
+        const API_URL =
+            "https://api.weatherapi.com/v1/current.json";
+
+
+        async function getWeather() {
+
+            const location =
+                document.getElementById("locationInput").value.trim();
+
+            const message =
+                document.getElementById("message");
+
+
+            // Check empty input
+            if (!location) {
+
+                message.textContent =
+                    "⚠️ Please enter a city name.";
+
+                return;
+            }
+
+
+            message.textContent =
+                "⏳ Loading weather...";
+
+
+            try {
+
+                const url =
+                    `${API_URL}?key=${API_KEY}&q=${encodeURIComponent(location)}&aqi=yes`;
+
+
+                const response =
+                    await fetch(url);
+
+
+                const data =
+                    await response.json();
+
+
+                // API error
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error?.message ||
+                        "Unable to get weather."
+                    );
+                }
+
+
+                // Location
+                document.getElementById("city").textContent =
+                    data.location.name;
+
+
+                document.getElementById("country").textContent =
+                    `${data.location.region ? data.location.region + ", " : ""}${data.location.country}`;
+
+
+                // Temperature
+                document.getElementById("temperature").textContent =
+                    Math.round(data.current.temp_c);
+
+
+                // Weather condition
+                document.getElementById("condition").textContent =
+                    data.current.condition.text;
+
+
+                // Weather icon
+                document.getElementById("weatherIcon").src =
+                    "https:" + data.current.condition.icon;
+
+
+                // Feels like
+                document.getElementById("feelsLike").textContent =
+                    `${Math.round(data.current.feelslike_c)}°C`;
+
+
+                // Humidity
+                document.getElementById("humidity").textContent =
+                    `${data.current.humidity}%`;
+
+
+                // Wind
+                document.getElementById("wind").textContent =
+                    `${data.current.wind_kph} km/h`;
+
+
+                // Last updated
+                document.getElementById("updated").textContent =
+                    data.current.last_updated;
+
+
+                // Clear message
+                message.textContent = "";
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                message.textContent =
+                    "❌ " + error.message;
+            }
+        }
+
+
+        // Press Enter to search
+        document
+            .getElementById("locationInput")
+            .addEventListener("keypress", function(event) {
+
+                if (event.key === "Enter") {
+                    getWeather();
+                }
+
+            });
+
+
+        // Load London weather when page opens
+        async function loadDefaultWeather() {
+
+            document.getElementById("locationInput").value =
+                "London";
+
+            await getWeather();
+
+            document.getElementById("locationInput").value = "";
+        }
+
+
+        loadDefaultWeather();
+
+    </script>
+
+</body>
+</html>
